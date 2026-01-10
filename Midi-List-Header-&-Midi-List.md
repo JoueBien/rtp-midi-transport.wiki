@@ -1,6 +1,6 @@
 A short breakdown of how Midi is encoded with in an RTP message (After the header). For further reading see [RFC 6295 3.2](https://www.rfc-editor.org/rfc/rfc6295.html)
 
-# List Header
+# Midi List Header & Midi List
        0                   1                   2                   3
        0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
       +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
