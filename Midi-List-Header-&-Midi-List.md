@@ -21,7 +21,7 @@ J denotes if a journal should be included.
 
 When J is set to 1 there must be a Journal after each Midi command in the MIDI List. 
 
-When J is set to 0 the journal it means that there should be no Journal in the MIDI List section.
+When J is set to 0 the it means that there should be no Journal in the MIDI List section.
 
 ## | Z |
 Z denotes if the midi list includes 4 byte timestamps before each Midi command in the MIDI List. 
@@ -61,7 +61,7 @@ TLDR use 0. You'll only need to consider using 1 if you are re-encoding Midi dat
 
 The short long version:
 
-P denotes if the source used to generate the Midi List uses the first status byte for all subsequent Midi commands. When P is set to 1 it denotes this original encoding. When set to 0 every Midi command in the source data included a status byte.
+P denotes if the source used to generate the Midi List used the first status byte for all subsequent Midi commands. When P is set to 1 it denotes this original encoding. When set to 0 every Midi command in the source data included a status byte.
 
 The P bit describes the MIDI source data stream, not the MIDI RTP list encoding; regardless of the state of the P bit, the MIDI list MUST include the status octet.
 
