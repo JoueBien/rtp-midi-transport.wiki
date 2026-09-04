@@ -70,12 +70,20 @@ For further reading see the oping paragraphs of [section 3.2](https://www.rfc-ed
 # Midi List - Repeat Commands
 
 A command status can be repeated without being specified. When a data value is in a place a status value should be the previous status should be used.
-A command status always starts with a 1 bit where as a data value always starts with a 0 bit. This differance allows us to detect the differanc bwtween a status byte and data value byte
+A command status always starts with a 1 bit where as a data value always starts with a 0 bit. This difference allows us to detect the difference between a status byte and data value byte
 
 ```
 90 3C 64 | 3E 64 | 40 46
 |  |  |    |  |    |  |
 |  Data    Data    Data
 Status
+```
+
+When this mode is encoded into RTP MIDI the status byte is added before each data set.
+```
+90 3C 64 | 90 3E 64 | 90 40 46
+|  |  |    |   |  |   |  |  |
+|  Data    |   Data   |  Data
+Status     Status     Status
 ```
 
