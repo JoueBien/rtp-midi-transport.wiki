@@ -67,5 +67,15 @@ The P bit describes the MIDI source data stream, not the MIDI RTP list encoding;
 
 For further reading see the oping paragraphs of [section 3.2](https://www.rfc-editor.org/rfc/rfc6295.html#section-3.2)
 
+# Midi List - Repeat Commands
 
+A command status can be repeated without being specified. When a data value is in a place a status value should be the previous status should be used.
+A command status always starts with a 1 bit where as a data value always starts with a 0 bit. This differance allows us to detect the differanc bwtween a status byte and data value byte
+
+```
+90 3C 64 | 3E 64 | 40 46
+|  |  |    |  |    |  |
+|  Data    Data    Data
+Status
+```
 
