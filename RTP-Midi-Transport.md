@@ -74,24 +74,23 @@ await client.send({
 ## Sending midi messages
 
 You can send midi messages using send function. The supported midi commands are:
-- NoteOff = 8
-- NoteOn: 9 = 9
-- PolyphonicAftertouch = 10
-- ControlChange = 11
-- ProgramChange = 12
-- ChannelAftertouch = 13
-- PitchBend = 14
-- TimeCodeQuarterFrame = 241
-- SongPositionPointer = 242
-- SongSelect = 243
-- TuneRequest = 246
-- TimingClock = 248
-- Start = 250
-- Continue = 251
-- Stop = 252
-- ActiveSensing = 254
-- SystemReset = 255
-- SystemExclusiveStart = 240
+
+| Channel Command | Value | | Long Command| Value |
+| -- | -- | -- | -- | -- |
+| NoteOff | 8 |   | SystemExclusiveStart | 240 |
+| NoteOn | 9 |   | TimeCodeQuarterFrame | 241 |
+| PolyphonicAftertouch | 10 |   | SongPositionPointer | 242 |
+| ControlChange | 11 |   | SongSelect | 243 |
+| ProgramChange | 12 |   | TuneRequest | 246 |
+| ChannelAftertouch | 13 |   | TimingClock | 248 |
+| PitchBend | 14 |   | Start | 250 |
+|   |   |   | Continue | 251 |
+|   |   |   | Stop | 252 |
+|   |   |   | ActiveSensing | 254 |
+|   |   |   | SystemReset | 255 |
+
+
+
 
 ```typescript
 await client.send({
@@ -103,7 +102,7 @@ await client.send({
           label: "NoteOn",
           command: 9,
           channel: 1,
-          data: [123, 123] as [number, number],
+          data: [123, 123],
         }
       },
     ],
