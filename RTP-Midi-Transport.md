@@ -133,12 +133,128 @@ await client.send({
 ```
 
 # Transport as a Server
+You can create a server that will listen on two UDP ports. 
+This will only start listening you will need to set up the accept/reject and clock logic after a successful listen started.
 
-## Connecting
+```typescript
+const server = new MidiTransport({
+  controlClient: {
+    responsePort: 5033,
+  },
+  messageClient: {
+    responsePort: 5034,
+  },
+  // The custom name of the server device.
+  hardwareName: "Server",
+  // A custom or shared abort controller
+  cleanUpController: new AbortController(),
+});
+
+await server.listen();
+```
 
 ## Responding control messages
+You can respond to a client the following control messages:
+- `CK` - Clock Message.
+- `IN` - As if server can start reiving a new connection 
+- `OK` - Accept connection message.
+- `NO` - Reject connection message.
+- `BY` - Tell the client the server no longer wants to send messages.
 
+```typescript
+// Sending on the control port
+await server.respond({
+  msg: {
+    BY: { header: "BY", on: "control", token: 1234 },
+  },
+  to: {
+    remoteAddress: "192.168.0.1",
+    remotePort: 1234,
+  },
+});
+
+// Sending on the message port
+await server.respond({
+  msg: {
+    BY: { header: "BY", on: "message", token: 1234 },
+  },
+  to: {
+    remoteAddress: "192.168.0.1",
+    remotePort: 1234,
+  },
+});
+```
 ## Responding midi messages
+
+You can send midi messages using respond function. The supported midi commands are:
+
+| Channel Command | Value | | Long Command| Value |
+| -- | -- | -- | -- | -- |
+| NoteOff | 8 |   | SystemExclusiveStart | 240 |
+| NoteOn | 9 |   | TimeCodeQuarterFrame | 241 |
+| PolyphonicAftertouch | 10 |   | SongPositionPointer | 242 |
+| ControlChange | 11 |   | SongSelect | 243 |
+| ProgramChange | 12 |   | TuneRequest | 246 |
+| ChannelAftertouch | 13 |   | TimingClock | 248 |
+| PitchBend | 14 |   | Start | 250 |
+|   |   |   | Continue | 251 |
+|   |   |   | Stop | 252 |
+|   |   |   | ActiveSensing | 254 |
+|   |   |   | SystemReset | 255 |
+
+
+```typescript
+await server.respond({
+  msg: {
+    midi: {
+      header: "midi",
+      data: [
+        {
+          9: {
+            label: "NoteOn",
+            command: 9,
+            channel: 1,
+            data: [123, 123],
+          }
+        },
+      ],
+      timestamp: timestamp.nowRTP32Bit()
+    },
+  },
+  to: {
+    remoteAddress: "192.168.0.1",
+    remotePort: 1234,
+  },
+});
+```
+
+You can also send midi messages using the human readable annotated versions of the commands.
+```typescript
+// using annotated midi commands
+await server.respond({
+  msg: {
+    midi: {
+      header: "midi",
+      data: [
+        {
+          [NoteOn]: {
+            label: "NoteOn",
+            command: NoteOn,
+            channel: 1,
+            data: [123, 123],
+          } satisfies MidiData[typeof NoteOn],
+        },
+      ],
+      timestamp: timestamp.nowRTP32Bit()
+    },
+  },
+  to: {
+    remoteAddress: "192.168.0.1",
+    remotePort: 1234,
+  },
+});
+```
+
 
 # Listening for messages
 
