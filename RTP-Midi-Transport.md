@@ -257,6 +257,7 @@ await server.respond({
 
 
 # Listening for messages
+Both the server and client can listen for control and midi messages.
 
 ## On a any message
 
