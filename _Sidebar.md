@@ -1,6 +1,6 @@
 ### Overview
 
-- [Overview](https://github.com/JoueBien/rtp-midi-transport/wiki)
+- [Overview](https://github.com/JoueBien/rtp-midi-transport/wiki/Overview)
 
 ### Transports
 
