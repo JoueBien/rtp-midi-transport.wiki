@@ -258,21 +258,171 @@ await server.respond({
 
 # Listening for messages
 Both the server and client can listen for control and midi messages.
+The listeners start listening immediately after being added. 
 
 ## On a any message
+You can listen for any control or midi messages using `onAnyMessage`:
+
+```typescript
+const cleanUp = transport.onAnyMessage((event) => {
+  const { 
+    // THe decoded data - control or midi data.
+    decoded, 
+    // The original buffer.
+    msg, 
+    // control or message port.
+    on, 
+    // Where the message came from.
+    rinfo 
+  } = event;
+});
+```
+Call the returned cleanUp function to remove the listener.
 
 ## On a single message
+You can listen for the next control or midi messages using `onOnceAnyMessage`:
+```typescript
+const cleanUp = transport.onOnceAnyMessage((event) => {
+  const {
+    // THe decoded data - control or midi data.
+    decoded,
+    // The original buffer.
+    msg,
+    // control or message port.
+    on,
+    // Where the message came from.
+    rinfo,
+  } = event;
+});
+```
+
+Call the returned cleanUp function to remove the listener.
 
 ## Wait for message
+You can wait for the next command or midi message with `waitForMessage`:
 
-## On a midi message
+```typescript
+const nextMessage = await transport.waitForMessage({
+  "command": "CK",
+});
+
+const nextMessage = await transport.waitForMessage({
+  "command": "midi",
+});
+
+```
+
+## On midi message
+You can listen for a particular midi event using `onMidiMessage`:
+
+```typescript
+const cleanUp = transport.onMidiMessage({
+  command: 9,
+  callback: (event) => {
+    const { msg, decoded, on, rinfo } = event;
+  },
+});
+```
+Call the returned cleanUp function to remove the listener.
+
+If you only want to trigger the callback when certain values are present you can add the matches parameter:
+
+```typescript
+const cleanUp = transport.onMidiMessage({
+  matches: {
+    data: [123, 121],
+  },
+  command: 9,
+  callback: (event) => {
+    const { msg, decoded, on, rinfo } = event;
+  },
+});
+``` 
+
+## On midi message once
+You can listen for a particular midi event a single time using `onMidiMessage`:
+
+```typescript
+const cleanUp = transport.onMidiMessage({
+  command: 9,
+  callback: (event) => {
+    const { msg, decoded, on, rinfo } = event;
+  },
+});
+```
+Call the returned cleanUp function to remove the listener.
+
+If you only want to trigger the callback when certain values are present you can add the matches parameter:
+
+```typescript
+const cleanUp = transport.onMidiMessage({
+  matches: {
+    data: [123, 121],
+  },
+  command: 9,
+  callback: (event) => {
+    const { msg, decoded, on, rinfo } = event;
+  },
+});
+``` 
 
 ## Wait for midi message
+You can async await the next midi message with `waitForMidiMessage`:
+
+```typescript 
+const nextMessage = await transport.waitForMidiMessage({
+  command: 9,
+});
+```
+
+If you only want to trigger the promise when certain values are present you can add the matches parameter:
+
+```typescript
+const nextMessage = transport.waitForMidiMessage({
+  matches: {
+    data: [123, 121],
+  },
+  command: 9,
+});
+```
 
 # Handling Errors
 
 ## On any error
+Register a function to run when an error is received.
+
+```typescript
+const cleanUp = transport.onError((error) => {
+  console.log(error);
+});
+
+// Un-register the function by calling the returned clean up.
+cleanUp();
+```
 
 ## On single error
+Register a function to run when the next error is received.
+
+```typescript
+const cleanUp = transport.onOnceError((error) => {
+  console.log(error);
+});
+
+// Un-register the function by calling the returned clean up.
+cleanUp();
+```
 
 # Disconnecting
+To stop listeners and to release the response/remote ports you need to call abort on the transports abort controller. 
+
+```typescript
+transport.cleanUpController.abort();
+
+// Alternatively the classes `deconstructor` will do the same thing.
+transport.deconstructor();
+```
+
+Once the Midi Transport has been aborted the transport is done and ready to be trash collected. If you want to re-establish a connection or change/update a connection you must create a new instance.
+
+If you try to add a new message listener or send a message with an aborted transport an error will be returned instead.
+
