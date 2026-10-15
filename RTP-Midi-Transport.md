@@ -1,6 +1,6 @@
 # Overview
 
-The library supports operating in both a server (Master) and client (Slave) modes. This library doesn't use the standard RTP Slave and Master nomenclatures. Apple's version on the standard has dedicated operation modes which are better described as server and client. The original RTP MIDI specification more or less is a bunch of network ports screaming into the void where it's original naming makes some sense.
+The library supports operating in both a server (Master) and client (Slave) modes. This library doesn't use the standard RTP Slave and Master nomenclatures. Apple's version of the standard has dedicated operation modes which are better described as server and client. The original RTP MIDI specification more or less is a bunch of network ports screaming into the void, where it's original naming makes some sense.
 
 The server is responsible for:
 - keeping track of the surfaces state.
@@ -14,7 +14,7 @@ The clients are responsible for:
 A client can only have one connection. A server can have multiple clients.
 
 ## Ports used 
-Communication for RTP MIDI is done over two UDP ports. The first one (defaults to 5000) is used for sending control messages and the second one (defaults to 5001) for MIDI messages and clock sync messages. The RTP MIDI specification expects the first and second ports are sequential with the second port being one larger than the first. 
+Communication for RTP MIDI is done over two UDP ports. The first one (defaults to 5000) is used for sending control messages and the second one (defaults to 5001) for MIDI messages and clock sync messages. The RTP MIDI specification expects the first and second port numbers to be sequential, with the second port being one larger than the first. 
 
 The RTP MIDI specification expects the server and client to talk back and fourth over the same two ports. To make testing easier the transport doesn't enforce this and allows you to set both the port messages are sent on and the port messages are received on. This port flexibility is not usually available on real hardware however.
 
