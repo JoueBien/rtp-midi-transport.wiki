@@ -1,6 +1,6 @@
 # Overview
 
-The library supports operating in both a server (Master) and client (Slave) modes. This library doesn't use the standard RTP Slave and Master nomenclatures. Apple's version on the standard has dedicated operation modes which are better described as server and client. The original RTP Midi specification more or less is a bunch of network ports screaming into the void where it's original naming makes some sense.
+The library supports operating in both a server (Master) and client (Slave) modes. This library doesn't use the standard RTP Slave and Master nomenclatures. Apple's version on the standard has dedicated operation modes which are better described as server and client. The original RTP MIDI specification more or less is a bunch of network ports screaming into the void where it's original naming makes some sense.
 
 The server is responsible for:
 - keeping track of the surfaces state.
@@ -14,9 +14,9 @@ The clients are responsible for:
 A client can only have one connection. A server can have multiple clients.
 
 ## Ports used 
-Communication for RTP Midi is done over two UDP ports. The first one (defaults to 5000) is used for sending control messages and the second one (defaults to 5001) for midi messages and clock sync messages. The RTP Midi specification expects the first and second ports are sequential with the second port being one larger than the first. 
+Communication for RTP MIDI is done over two UDP ports. The first one (defaults to 5000) is used for sending control messages and the second one (defaults to 5001) for MIDI messages and clock sync messages. The RTP MIDI specification expects the first and second ports are sequential with the second port being one larger than the first. 
 
-The RTP Midi specification expects the server and client to talk back and fourth over the same two ports. To make testing easier the transport doesn't enforce this and allows you to set both the port messages are sent on and the port messages are received on. This port flexibility is not usually available on real hardware however.
+The RTP MIDI specification expects the server and client to talk back and fourth over the same two ports. To make testing easier the transport doesn't enforce this and allows you to set both the port messages are sent on and the port messages are received on. This port flexibility is not usually available on real hardware however.
 
 ## Transport handshake
 The following is a description of what happens when a connection is initiated between a client and server.
@@ -25,7 +25,7 @@ When a client wants to connect to a server it must first send an IN message on t
 
 After receiving the first IN message on the control port the client will send an IN message on the message port. The server will respond with an OK message on the message port if it accepts the connection. If the server rejects IN request it will send a NO message on the message port.
 
-After receiving the second IN message the client will start a clock sync buy sending several CK (clock) messages at fixed intervals. In this libraries case 3 messages, the first one at 0ms the second one at 200ms and the third at 400ms. The server will also start it's own clock sync by sending several CK (clock) messages at fixed intervals. This clock sync allows the client and server to figure out what the dela is like on the network. 
+After receiving the second IN message the client will start a clock sync by sending several CK (clock) messages at fixed intervals. In this libraries case 3 messages, the first one at 0ms the second one at 200ms and the third at 400ms. The server will also start its own clock sync by sending several CK (clock) messages at fixed intervals. This clock sync allows the client and server to figure out what the delay is like over the network. 
 
 `Note: When running the transport as a server you are responsible for accepting connections and starting the clock sync as it's not implemented for you.`
 
@@ -34,8 +34,10 @@ For a connection to stay active between a client and a server the client must co
 
 Responding to CK messages is handled on both the server and client modes of the transport. When the transport is in client mode it will initiate the clock pulse on it's own. However you will need to implement the clock pulse initiation on the server yourself as it is not implemented for you. 
 
-# Transport as a Client
+## Handing up
+When you want to stop talking you need to send a BY message on the control and message port. Once a BY message is received the transport should abort/deconstruct and stop sending messages.
 
+# Transport as a Client
 The connect function will ask on both UDP ports if the server can accept a new connection. Once the new connection is started the transport will start the clock sync and set up the clock pulse to keep the connection alive. 
 
 If the connect function fails then the connection function will return a `Failure`.
@@ -62,11 +64,11 @@ await client.connect();
 
 ## Sending control messages
 You can send the following control messages:
-- `CK` - Clock Message.
-- `IN` - As if server can start reiving a new connection 
-- `OK` - Accept connection message.
-- `NO` - Reject connection message.
-- `BY` - Tell the server the client no longer wants to receive messages.
+- `CK` - clock Message.
+- `IN` - ask if server can start reiving a new connection 
+- `OK` - accept connection message.
+- `NO` - reject connection message.
+- `BY` - tell the server the client no longer wants to receive messages.
 
 ```typescript
 // Sending on the control port
@@ -87,9 +89,9 @@ await client.send({
 
 ```
 
-## Sending midi messages
+## Sending MIDI messages
 
-You can send midi messages using send function. The supported midi commands are:
+You can send MIDI messages using send function. The supported MIDI commands are:
 
 | Channel Command | Value | | Long Command| Value |
 | -- | -- | -- | -- | -- |
@@ -127,9 +129,9 @@ await client.send({
 });
 ```
 
-You can also send midi messages using the human readable annotated versions of the commands.
+You can also send MIDI messages using the human readable annotated versions of the commands.
 ```typescript
-// using annotated midi commands
+// using annotated MIDI commands
 await client.send({
   midi: {
     header: "midi",
@@ -171,11 +173,11 @@ await server.listen();
 
 ## Responding control messages
 You can respond to a client the following control messages:
-- `CK` - Clock Message.
-- `IN` - As if server can start reiving a new connection 
-- `OK` - Accept connection message.
-- `NO` - Reject connection message.
-- `BY` - Tell the client the server no longer wants to send messages.
+- `CK` - clock Message.
+- `IN` - ask if server can start reiving a new connection 
+- `OK` - accept connection message.
+- `NO` - reject connection message.
+- `BY` - tell the client the server no longer wants to send messages.
 
 ```typescript
 // Sending on the control port
@@ -200,9 +202,9 @@ await server.respond({
   },
 });
 ```
-## Responding midi messages
+## Responding MIDI messages
 
-You can send midi messages using respond function. The supported midi commands are:
+You can send MIDI messages using respond function. The supported MIDI commands are:
 
 | Channel Command | Value | | Long Command| Value |
 | -- | -- | -- | -- | -- |
@@ -244,9 +246,9 @@ await server.respond({
 });
 ```
 
-You can also send midi messages using the human readable annotated versions of the commands.
+You can also send MIDI messages using the human readable annotated versions of the commands.
 ```typescript
-// using annotated midi commands
+// using annotated MIDI commands
 await server.respond({
   msg: {
     midi: {
@@ -273,16 +275,16 @@ await server.respond({
 
 
 # Listening for messages
-Both the server and client can listen for control and midi messages.
+Both the server and client can listen for control and MIDI messages.
 The listeners start listening immediately after being added. 
 
-## On a any message
-You can listen for any control or midi messages using `onAnyMessage`:
+## On any message
+You can listen for any control or MIDI messages using `onAnyMessage`:
 
 ```typescript
 const cleanUp = transport.onAnyMessage((event) => {
   const { 
-    // THe decoded data - control or midi data.
+    // The decoded data - control or MIDI data.
     decoded, 
     // The original buffer.
     msg, 
@@ -296,11 +298,11 @@ const cleanUp = transport.onAnyMessage((event) => {
 Call the returned cleanUp function to remove the listener.
 
 ## On a single message
-You can listen for the next control or midi messages using `onOnceAnyMessage`:
+You can listen for the next control or MIDI messages using `onOnceAnyMessage`:
 ```typescript
 const cleanUp = transport.onOnceAnyMessage((event) => {
   const {
-    // THe decoded data - control or midi data.
+    // THe decoded data - control or MIDI data.
     decoded,
     // The original buffer.
     msg,
@@ -315,7 +317,7 @@ const cleanUp = transport.onOnceAnyMessage((event) => {
 Call the returned cleanUp function to remove the listener.
 
 ## Wait for message
-You can wait for the next command or midi message with `waitForMessage`:
+You can wait for the next command or MIDI message with `waitForMessage`:
 
 ```typescript
 const nextMessage = await transport.waitForMessage({
@@ -328,8 +330,8 @@ const nextMessage = await transport.waitForMessage({
 
 ```
 
-## On midi message
-You can listen for a particular midi event using `onMidiMessage`:
+## On MIDI message
+You can listen for a particular MIDI event using `onMidiMessage`:
 
 ```typescript
 const cleanUp = transport.onMidiMessage({
@@ -355,11 +357,11 @@ const cleanUp = transport.onMidiMessage({
 });
 ``` 
 
-## On midi message once
-You can listen for a particular midi event a single time using `onMidiMessage`:
+## On MIDI message once
+You can listen for a particular MIDI event a single time using `onMidiMessageOnce`:
 
 ```typescript
-const cleanUp = transport.onMidiMessage({
+const cleanUp = transport.onMidiMessageOnce({
   command: 9,
   callback: (event) => {
     const { msg, decoded, on, rinfo } = event;
@@ -382,8 +384,8 @@ const cleanUp = transport.onMidiMessage({
 });
 ``` 
 
-## Wait for midi message
-You can async await the next midi message with `waitForMidiMessage`:
+## Wait for MIDI message
+You can async await the next MIDI message with `waitForMidiMessage`:
 
 ```typescript 
 const nextMessage = await transport.waitForMidiMessage({
@@ -394,7 +396,7 @@ const nextMessage = await transport.waitForMidiMessage({
 If you only want to trigger the promise when certain values are present you can add the matches parameter:
 
 ```typescript
-const nextMessage = transport.waitForMidiMessage({
+const nextMessage = await transport.waitForMidiMessage({
   matches: {
     data: [123, 121],
   },
@@ -438,7 +440,7 @@ transport.cleanUpController.abort();
 transport.deconstructor();
 ```
 
-Once the Midi Transport has been aborted the transport is done and ready to be trash collected. If you want to re-establish a connection or change/update a connection you must create a new instance.
+Once the MIDI Transport has been aborted the transport is done and ready to be trash collected. If you want to re-establish a connection or change/update a connection you must create a new instance.
 
 If you try to add a new message listener or send a message with an aborted transport an error will be returned instead.
 
