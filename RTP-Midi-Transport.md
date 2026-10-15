@@ -21,9 +21,9 @@ The RTP MIDI specification expects the server and client to talk back and fourth
 ## Transport handshake
 The following is a description of what happens when a connection is initiated between a client and server.
 
-When a client wants to connect to a server it must first send an IN message on the control port. The server will respond with an OK message on the control port if it accepts the connection. If the server rejects IN request it will send a NO message on the control port.
+When a client wants to connect to a server it must first send an IN message on the control port. The server will respond with an OK message on the control port if it accepts the connection. If the server rejects the IN request it will send a NO message on the control port.
 
-After receiving the first IN message on the control port the client will send an IN message on the message port. The server will respond with an OK message on the message port if it accepts the connection. If the server rejects IN request it will send a NO message on the message port.
+After receiving the first IN message on the control port, the client will send an IN message on the message port. The server will respond with an OK message on the message port if it accepts the connection. If the server rejects the IN request it will send a NO message on the message port.
 
 After receiving the second IN message the client will start a clock sync by sending several CK (clock) messages at fixed intervals. In this libraries case 3 messages, the first one at 0ms the second one at 200ms and the third at 400ms. The server will also start its own clock sync by sending several CK (clock) messages at fixed intervals. This clock sync allows the client and server to figure out what the delay is like over the network. 
 
@@ -56,7 +56,7 @@ client.onOnceMessage({
 });
 ```
 
-# Transport as a Client
+# Transport as a client
 The connect function will ask on both UDP ports if the server can accept a new connection. Once the new connection is started the transport will start the clock sync and set up the clock pulse to keep the connection alive. 
 
 If the connect function fails then the connection function will return a `Failure`.
