@@ -32,10 +32,29 @@ After receiving the second IN message the client will start a clock sync by send
 ## Clock Pulse
 For a connection to stay active between a client and a server the client must continue to send CK (clock) messages to the server (a clock pulse). This CK message must be sent at least once every 10 seconds. A server may choose to send CK events back to the client as well.
 
-Responding to CK messages is handled on both the server and client modes of the transport. When the transport is in client mode it will initiate the clock pulse on it's own. However you will need to implement the clock pulse initiation on the server yourself as it is not implemented for you. 
+Responding to CK messages is handled on both the server and client modes of the transport. When the transport is in client mode it will preform the clock pulse on it's own. However you will need to implement the clock pulse on the server yourself as it is not implemented for you. 
 
 ## Handing up
-When you want to stop talking you need to send a BY message on the control and message port. Once a BY message is received the transport should abort/deconstruct and stop sending messages.
+When you want to stop sending messages you need to send a BY message on the control port followed by a BY message on the message port. Once a BY message is received the transport should abort/deconstruct and stop sending messages.
+
+The transport running in the client mode will automatically stop talking and abort the transport.
+If you need to run further code to clean up then you can listen for the BY event using `onMessage` or `onOnceMessage`.
+
+```typescript
+client.onMessage({
+  command: "BY",
+  callback: (event) => {
+    // Run teardown
+  },
+});
+
+client.onOnceMessage({
+  command: "BY",
+  callback: (event) => {
+    // Run teardown
+  },
+});
+```
 
 # Transport as a Client
 The connect function will ask on both UDP ports if the server can accept a new connection. Once the new connection is started the transport will start the clock sync and set up the clock pulse to keep the connection alive. 
