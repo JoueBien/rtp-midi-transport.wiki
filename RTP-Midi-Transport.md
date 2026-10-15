@@ -1,6 +1,6 @@
 # Overview
 
-The library supports operating in both a server (Master) and client (Slave) modes. This library doesn't use the standard RTP Slave and Master nomenclatures. Apple's version on the standard has dedicated operation modes which are better describe as server and client. The original RTP Midi specification more or less is a bunch of network ports screaming into the void where it's original naming makes some sense.
+The library supports operating in both a server (Master) and client (Slave) modes. This library doesn't use the standard RTP Slave and Master nomenclatures. Apple's version on the standard has dedicated operation modes which are better described as server and client. The original RTP Midi specification more or less is a bunch of network ports screaming into the void where it's original naming makes some sense.
 
 The server is responsible for:
 - keeping track of the surfaces state.
@@ -25,7 +25,7 @@ When a client wants to connect to a server it must first send an IN message on t
 
 After receiving the first IN message on the control port the client will send an IN message on the message port. The server will respond with an OK message on the message port if it accepts the connection. If the server rejects IN request it will send a NO message on the message port.
 
-After receive the second IN message the client will start a clock sync buy sending several CK (clock) messages at fixed intervals. In this libraries case 3 messages, the first one at 0ms the second one at 200ms and the third at 400ms. The server will also start it's own clock sync by sending several CK (clock) messages at fixed intervals. This clock sync allows the client and server to figure out what the dela is like on the network. 
+After receiving the second IN message the client will start a clock sync buy sending several CK (clock) messages at fixed intervals. In this libraries case 3 messages, the first one at 0ms the second one at 200ms and the third at 400ms. The server will also start it's own clock sync by sending several CK (clock) messages at fixed intervals. This clock sync allows the client and server to figure out what the dela is like on the network. 
 
 `Note: When running the transport as a server you are responsible for accepting connections and starting the clock sync as it's not implemented for you.`
 
