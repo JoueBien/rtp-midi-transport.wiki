@@ -13,10 +13,26 @@ The clients are responsible for:
 
 A client can only have one connection. A server can have multiple clients.
 
+## Ports used 
 Communication for RTP Midi is done over two UDP ports. The first one (defaults to 5000) is used for sending control messages and the second one (defaults to 5001) for midi messages and clock sync messages. The RTP Midi specification expects the first and second ports are sequential with the second port being one larger than the first. 
 
-The RTP Midi specification expects the server and client to talk back and fourth over the same two ports. This is a silly choice and as such we ignore to make testing easy (can't open ports twice) and to respect the UDP return ports. Note that hardware in the wild hasn't made the same choice so with real hardware you will need to make sure the client and server are talking over the same ports.
+The RTP Midi specification expects the server and client to talk back and fourth over the same two ports. To make testing easier the transport doesn't enforce this and allows you to set both the port messages are sent on and the port messages are received on. This port flexibility is not usually available on real hardware however.
 
+## Transport handshake
+The following is a description of what happens when a connection is initiated between a client and server.
+
+When a client wants to connect to a server it must first send an IN message on the control port. The server will respond with an OK message on the control port if it accepts the connection. If the server rejects IN request it will send a NO message on the control port.
+
+After receiving the first IN message on the control port the client will send an IN message on the message port. The server will respond with an OK message on the message port if it accepts the connection. If the server rejects IN request it will send a NO message on the message port.
+
+After receive the second IN message the client will start a clock sync buy sending several CK (clock) messages at fixed intervals. In this libraries case 3 messages, the first one at 0ms the second one at 200ms and the third at 400ms. The server will also start it's own clock sync by sending several CK (clock) messages at fixed intervals. This clock sync allows the client and server to figure out what the dela is like on the network. 
+
+`Note: When running the transport as a server you are responsible for accepting connections and starting the clock sync as it's not implemented for you.`
+
+## Clock Pulse
+For a connection to stay active between a client and a server the client must continue to send CK (clock) messages to the server (a clock pulse). This CK message must be sent at least once every 10 seconds. A server may choose to send CK events back to the client as well.
+
+Responding to CK messages is handled on both the server and client modes of the transport. When the transport is in client mode it will initiate the clock pulse on it's own. However you will need to implement the clock pulse initiation on the server yourself as it is not implemented for you. 
 
 # Transport as a Client
 
