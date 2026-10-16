@@ -22,7 +22,7 @@ describe("testing", () => {
 });
 ```
 
-`Note: The underlying transport uses "setTimeout" and "clearTimeout" internally. If you use fake timers you will need to run time forward for the internal "setTimeout"'s to resolve.`
+> Note: The underlying transport uses `setTimeout` and `clearTimeout` internally. If you use fake timers you will need to run time forward for the internal `setTimeout`'s to resolve.
 
 ## Testing a server connection
 
