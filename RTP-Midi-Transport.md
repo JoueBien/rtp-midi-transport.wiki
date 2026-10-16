@@ -46,7 +46,7 @@ For a connection to stay active between a client and a server the client must co
 
 Responding to CK messages is handled on both the server and client modes of the transport. When the transport is in client mode it will preform the clock pulse on it's own. However you will need to implement the clock pulse on the server yourself as it is not implemented for you.
 
-## Handing up
+## Hanging up
 
 When you want to stop sending messages you need to send a BY message on the control port followed by a BY message on the message port. Once a BY message is received the transport should abort/deconstruct and stop sending messages.
 
