@@ -12,7 +12,7 @@
 - [Casting midi data bytes to 14 bit integers](https://github.com/JoueBien/rtp-midi-transport/wiki/Casting-midi-data-bytes-to-14-bit-integers)
 
 ### Other
-- [Error-Handling](https://github.com/JoueBien/rtp-midi-transport/wiki/Error-Handling)
+- [Error Handling](https://github.com/JoueBien/rtp-midi-transport/wiki/Error-Handling)
 
 ### Implementation notes
 
