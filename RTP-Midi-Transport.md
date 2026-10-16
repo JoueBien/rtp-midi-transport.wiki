@@ -1,6 +1,6 @@
 # Overview
 
-The library supports operating in both a server (Master) and client (Slave) modes. This library doesn't use the standard RTP Slave and Master nomenclatures. Apple's version of the standard has dedicated operation modes which are better described as server and client. The original RTP MIDI specification more or less is a bunch of network ports screaming into the void, where it's original naming makes some sense.
+The library supports operating in both a server (master) and client (slave) modes. This library doesn't use the standard RTP slave and master nomenclatures. Apple's version of the standard has dedicated operation modes which are better described as server and client. The original RTP MIDI specification more or less is a bunch of network ports screaming into the void, where it's original naming makes some sense.
 
 The server is responsible for:
 
@@ -8,7 +8,7 @@ The server is responsible for:
 - updating multiple clients of state changes.
 - updating internal state based on messages sent from clients.
 
-The clients are responsible for:
+The client is responsible for:
 
 - listening to the server's state changes.
 - telling the server if any state needs to be changed.
@@ -19,19 +19,26 @@ A client can only have one connection. A server can have multiple clients.
 
 Communication for RTP MIDI is done over two UDP ports. The first one (defaults to 5000) is used for sending control messages and the second one (defaults to 5001) for MIDI messages and clock sync messages. The RTP MIDI specification expects the first and second port numbers to be sequential, with the second port being one larger than the first.
 
-The RTP MIDI specification expects the server and client to talk back and fourth over the same two ports. To make testing easier the transport doesn't enforce this and allows you to set both the port messages are sent on and the port messages are received on. This port flexibility is not usually available on real hardware however.
+The RTP MIDI specification expects the server and client to talk back and fourth over the same two ports. To make testing easier the transport doesn't enforce this and allows you to set both the ports messages are sent on and the ports messages are received on. This port flexibility is not usually available on real hardware however.
 
 ## Transport handshake
 
-The following is a description of what happens when a connection is initiated between a client and server.
+The following is a description of what happens when connection is initiated between a client and server.
 
 When a client wants to connect to a server it must first send an IN message on the control port. The server will respond with an OK message on the control port if it accepts the connection. If the server rejects the IN request it will send a NO message on the control port.
 
-After receiving the first IN message on the control port, the client will send an IN message on the message port. The server will respond with an OK message on the message port if it accepts the connection. If the server rejects the IN request it will send a NO message on the message port.
+After receiving the first OK message on the control port, the client will send an IN message on the message port. The server will respond with an OK message on the message port if it accepts the connection. If the server rejects the IN request it will send a NO message on the message port.
 
 After receiving the second IN message the client will start a clock sync by sending several CK (clock) messages at fixed intervals. In this libraries case 3 messages, the first one at 0ms the second one at 200ms and the third at 400ms. The server will also start its own clock sync by sending several CK (clock) messages at fixed intervals. This clock sync allows the client and server to figure out what the delay is like over the network.
 
 > Note: When running the transport as a server you are responsible for accepting connections and starting the clock sync as it's not implemented for you.
+
+## Cases where a handshake can be rejected
+
+If the server receives an IN message where the client has the same SSRC id (the id for the hardware) as the server, the server will respond with a NO message. The client should then try to reconnect again after choosing a new SSRC id. The transport in client mode will choose a random SSRC id every time it is initialised.
+
+When a server replies to a clients IN command with a OK or NO it must send the clients token back with the message. This token ensure the servers
+replies are in response to the clients original request. The transport in client mode will check that the token matches the one it originally sent and the connect will fail it it does not match.
 
 ## Clock Pulse
 
