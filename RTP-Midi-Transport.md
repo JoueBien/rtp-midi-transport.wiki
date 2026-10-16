@@ -95,7 +95,7 @@ await client.connect();
 You can send the following control messages:
 
 - `CK` - clock Message.
-- `IN` - ask if server can start reiving a new connection
+- `IN` - ask if server can start reiving a new connection.
 - `OK` - accept connection message.
 - `NO` - reject connection message.
 - `BY` - tell the server the client no longer wants to receive messages.
@@ -206,7 +206,7 @@ await server.listen();
 You can respond to a client the following control messages:
 
 - `CK` - clock Message.
-- `IN` - ask if server can start reiving a new connection
+- `IN` - ask if server can start reiving a new connection.
 - `OK` - accept connection message.
 - `NO` - reject connection message.
 - `BY` - tell the client the server no longer wants to send messages.
