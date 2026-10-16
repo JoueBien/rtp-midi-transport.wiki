@@ -50,14 +50,14 @@ If you need to run further code to clean up then you can listen for the BY event
 client.onMessage({
   command: "BY",
   callback: (event) => {
-    // Run teardown
+    // Run teardown.
   },
 });
 
 client.onOnceMessage({
   command: "BY",
   callback: (event) => {
-    // Run teardown
+    // Run teardown.
   },
 });
 ```
@@ -101,7 +101,7 @@ You can send the following control messages:
 - `BY` - tell the server the client no longer wants to receive messages.
 
 ```typescript
-// Sending on the control port
+// Sending on the control port.
 await client.send({
   BY: {
     header: "BY",
@@ -109,7 +109,7 @@ await client.send({
   },
 });
 
-// Sending on the message port
+// Sending on the message port.
 await client.send({
   CK: {
     header: "CK",
@@ -212,7 +212,7 @@ You can respond to a client the following control messages:
 - `BY` - tell the client the server no longer wants to send messages.
 
 ```typescript
-// Sending on the control port
+// Sending on the control port.
 await server.respond({
   msg: {
     BY: { header: "BY", on: "control", token: 1234 },
@@ -223,7 +223,7 @@ await server.respond({
   },
 });
 
-// Sending on the message port
+// Sending on the message port.
 await server.respond({
   msg: {
     BY: { header: "BY", on: "message", token: 1234 },
