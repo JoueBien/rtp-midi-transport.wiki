@@ -31,7 +31,7 @@ After receiving the first IN message on the control port, the client will send a
 
 After receiving the second IN message the client will start a clock sync by sending several CK (clock) messages at fixed intervals. In this libraries case 3 messages, the first one at 0ms the second one at 200ms and the third at 400ms. The server will also start its own clock sync by sending several CK (clock) messages at fixed intervals. This clock sync allows the client and server to figure out what the delay is like over the network.
 
-`Note: When running the transport as a server you are responsible for accepting connections and starting the clock sync as it's not implemented for you.`
+> Note: When running the transport as a server you are responsible for accepting connections and starting the clock sync as it's not implemented for you.
 
 ## Clock Pulse
 
